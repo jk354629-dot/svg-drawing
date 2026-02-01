@@ -1,0 +1,80 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SVG Drawing Pad</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      margin-top: 40px;
+    }
+
+    svg {
+      border: 2px solid #333;
+      background-color: #f9f9f9;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+
+  <svg id="drawingArea" width="600" height="400"></svg>
+
+  <script>
+    const svg = document.getElementById("drawingArea");
+
+    let isDrawing = false;
+    let currentLine = null;
+
+    function getMousePosition(event) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+
+    svg.addEventListener("mousedown", (event) => {
+      isDrawing = true;
+
+      const pos = getMousePosition(event);
+
+      currentLine = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "polyline"
+      );
+
+      currentLine.setAttribute("fill", "none");
+      currentLine.setAttribute("stroke", "black");
+      currentLine.setAttribute("stroke-width", "2");
+      currentLine.setAttribute("points", `${pos.x},${pos.y}`);
+
+      svg.appendChild(currentLine);
+    });
+
+    svg.addEventListener("mousemove", (event) => {
+      if (!isDrawing) return;
+
+      const pos = getMousePosition(event);
+      const points = currentLine.getAttribute("points");
+      currentLine.setAttribute(
+        "points",
+        points + ` ${pos.x},${pos.y}`
+      );
+    });
+
+    svg.addEventListener("mouseup", () => {
+      isDrawing = false;
+      currentLine = null;
+    });
+
+    svg.addEventListener("mouseleave", () => {
+      isDrawing = false;
+      currentLine = null;
+    });
+  </script>
+
+</body>
+</html>
